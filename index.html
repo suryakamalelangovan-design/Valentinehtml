@@ -1,0 +1,169 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Maki, WILL YOU BE MY VALENTINE?</title>
+<style>
+  :root{
+    --bg:#111;
+    --card:#fff;
+    --accent:#ff3b6b;
+  }
+  html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  body{background:linear-gradient(180deg,#0f0f12 0%, #1b1b2b 100%);overflow-x:hidden;color:#fff;-webkit-font-smoothing:antialiased;}
+  /* Floating hearts */
+  .hearts {position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;}
+  .hearts span{position:absolute;font-size:22px;opacity:0.9;animation:floatUp linear infinite;transform:translateY(100vh);}
+  @keyframes floatUp{0%{transform:translateY(120vh) scale(0.6);opacity:0}10%{opacity:0.9}100%{transform:translateY(-20vh) scale(1.1);opacity:0}}
+
+  /* Main card */
+  .wrap{position:relative;z-index:2;max-width:420px;margin:14px auto;padding:20px;border-radius:14px;text-align:center;}
+  h1{font-size:20px;letter-spacing:1px;margin:6px 0 18px;color:var(--card);font-weight:900}
+  .subtitle{font-size:14px;opacity:0.9;margin-bottom:18px}
+
+  /* Buttons */
+  .buttons{display:flex;gap:12px;justify-content:center;align-items:center;margin-bottom:18px;position:relative;height:80px;}
+  button{font-weight:800;border:0;padding:12px 18px;border-radius:12px;font-size:16px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.4);}
+  .yes{background:linear-gradient(90deg,#ff7bac,#ff3b6b);color:white;}
+  .no{background:#fff;color:#111;position:absolute;left:60%;top:18px;transition:transform 0.15s ease;}
+
+  /* Images vertical stack */
+  .images{display:flex;flex-direction:column;gap:12px;margin-top:8px;}
+  .images img{width:100%;height:auto;border-radius:12px;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,0.5);}
+
+  /* Overlay shown on yes */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:20;backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s;}
+  .overlay.show{opacity:1;pointer-events:auto;}
+  .panel{background:transparent;text-align:center;padding:26px;border-radius:14px;color:white;}
+  .panel h2{font-size:26px;margin:0 0 12px;color:#fff;font-weight:900;letter-spacing:1px;text-shadow:0 6px 24px rgba(255,59,107,0.25);}
+  .dance{font-size:64px;display:inline-block;animation:dance 700ms steps(6) infinite;transform-origin:center;}
+  @keyframes dance{0%{transform:translateY(0)}25%{transform:translateY(-10px) rotate(-6deg)}50%{transform:translateY(0) rotate(6deg)}75%{transform:translateY(-6px) rotate(-3deg)}100%{transform:translateY(0)}}
+
+  /* Graffiti confetti */
+  .graffiti-piece{position:absolute;width:22px;height:22px;border-radius:4px;mix-blend-mode:screen;opacity:0.95;transform:rotate(-20deg);animation:pop .9s ease forwards;}
+  @keyframes pop{0%{transform:scale(0.2) translateY(0);opacity:0}60%{opacity:1;transform:scale(1.05) translateY(-8px)}100%{transform:scale(1) translateY(0)}}
+
+  /* Responsive mobile tweak */
+  @media(min-width:480px){
+    .wrap{max-width:520px;}
+    h1{font-size:28px}
+    .buttons{height:90px}
+    .dance{font-size:96px}
+  }
+</style>
+</head>
+<body>
+  <div class="hearts" aria-hidden="true" id="hearts"></div>
+
+  <main class="wrap" role="main">
+    <h1>Maki, <span style="color:var(--accent)">WILL YOU BE MY VALENTINE?</span></h1>
+    <p class="subtitle">Choose wisely 💖</p>
+
+    <div class="buttons" id="buttonsArea">
+      <button class="yes" id="yesBtn">YES</button>
+      <button class="no" id="noBtn">NO</button>
+    </div>
+
+    <div class="images">
+      <img src="images/photo1.jpg" alt="photo 1">
+      <img src="images/photo2.jpg" alt="photo 2">
+    </div>
+  </main>
+
+  <!-- Overlay shown when YES clicked -->
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="panel" id="panel">
+      <h2 id="loveText">I KNEW YOU LOVE ME</h2>
+      <div class="dance" aria-hidden="true">💃🕺</div>
+    </div>
+  </div>
+
+<script>
+// Create floating hearts dynamically
+(function createHearts(){
+  const container = document.getElementById('hearts');
+  const colors = ['#ff3b6b','#ff7bac','#ffb3c6','#ffd1dc','#ff6f91'];
+  for(let i=0;i<22;i++){
+    const s = document.createElement('span');
+    s.textContent = '💖';
+    const left = Math.random()*100;
+    const delay = Math.random()*-20;
+    const dur = 8 + Math.random()*10;
+    s.style.left = left + '%';
+    s.style.fontSize = (12 + Math.random()*36) + 'px';
+    s.style.animationDuration = dur + 's';
+    s.style.animationDelay = delay + 's';
+    s.style.opacity = Math.random()*0.9 + 0.1;
+    container.appendChild(s);
+  }
+})();
+
+// NO button: avoid click by moving away on hover / touchstart / mouseenter
+const noBtn = document.getElementById('noBtn');
+const yesBtn = document.getElementById('yesBtn');
+const buttonsArea = document.getElementById('buttonsArea');
+
+function moveNoButton(){
+  const area = buttonsArea.getBoundingClientRect();
+  const btn = noBtn.getBoundingClientRect();
+  const yes = yesBtn.getBoundingClientRect();
+  // compute new position within area but keep it visible
+  const padding = 6;
+  const maxLeft = area.width - btn.width - padding;
+  const maxTop = area.height - btn.height - padding;
+  let newLeft = Math.random() * maxLeft;
+  let newTop = Math.random() * maxTop;
+  // avoid colliding with yes button center roughly
+  if(Math.abs(newLeft - (yes.left - area.left)) < btn.width + 30){
+    newLeft = (newLeft + btn.width + 60) % maxLeft;
+  }
+  noBtn.style.left = (newLeft) + 'px';
+  noBtn.style.top = (newTop) + 'px';
+}
+
+// Move on mouseenter and touchstart
+noBtn.addEventListener('mouseenter', moveNoButton);
+noBtn.addEventListener('touchstart', function(e){ e.preventDefault(); moveNoButton(); }, {passive:false});
+noBtn.addEventListener('click', function(e){ e.preventDefault(); moveNoButton(); });
+
+// YES click - show overlay, graffiti, and dancing effect
+const overlay = document.getElementById('overlay');
+yesBtn.addEventListener('click', function(){
+  overlay.classList.add('show');
+  overlay.setAttribute('aria-hidden','false');
+  // create graffiti pieces across screen
+  const colors = ['#ff3b6b','#00e5ff','#ffde59','#7cff6b','#ff7bac','#7a3bff'];
+  for(let i=0;i<60;i++){
+    const p = document.createElement('div');
+    p.className='graffiti-piece';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.left = Math.random()*100 + '%';
+    p.style.top = Math.random()*100 + '%';
+    p.style.width = (8+Math.random()*36) + 'px';
+    p.style.height = p.style.width;
+    p.style.transform = 'rotate(' + (Math.random()*360-180) + 'deg)';
+    p.style.transition = 'transform 0.6s ease';
+    document.body.appendChild(p);
+    // stagger pop animation slightly
+    p.style.animationDelay = (i*0.01) + 's';
+    // fade out the graffiti slowly after a while to keep page usable
+    setTimeout(()=>{ p.style.opacity='0'; p.style.transition='opacity 1.2s'; setTimeout(()=>p.remove(),1400); }, 4000 + Math.random()*2000);
+  }
+  // sound effect (optional) - can't autoplay reliably on mobiles; respect user gesture
+  try{ const audio = new Audio(); audio.src = ""; }catch(e){}
+});
+
+// Close overlay on tap
+overlay.addEventListener('click', function(){ overlay.classList.remove('show'); overlay.setAttribute('aria-hidden','true'); });
+
+// Prevent NO from being focused by keyboard tab when moved frequently
+noBtn.addEventListener('focus', function(){ moveNoButton(); });
+
+// Ensure mobile touch area larger
+noBtn.style.padding = '16px 20px';
+yesBtn.style.padding = '16px 20px';
+</script>
+</body>
+</html>
